@@ -13,6 +13,7 @@ class SmartListView<T> extends StatelessWidget {
   final Header? header;
   final Footer? footer;
   final VoidCallback? onRetry;
+  final EdgeInsets? padding;
 
   const SmartListView({
     super.key,
@@ -26,20 +27,24 @@ class SmartListView<T> extends StatelessWidget {
     this.header,
     this.footer,
     this.onRetry,
+    this.padding,
   });
 
   @override
   Widget build(BuildContext context) {
     // Get header/footer from config if not provided locally
-    final effectiveHeader = header ??
+    final effectiveHeader =
+        header ??
         StateViewConfig.instance.headerView?.buildHeader(context) ??
         const ClassicHeader();
-    final effectiveFooter = footer ??
+    final effectiveFooter =
+        footer ??
         StateViewConfig.instance.footerView?.buildFooter(context) ??
         const ClassicFooter();
 
     if (items.isEmpty) {
-      final effectiveEmptyWidget = emptyWidget ??
+      final effectiveEmptyWidget =
+          emptyWidget ??
           StateViewConfig.instance.emptyView.buildEmptyView(
             context,
             'No data available',
@@ -65,6 +70,7 @@ class SmartListView<T> extends StatelessWidget {
       onRefresh: enablePullDown ? onRefresh : null,
       onLoad: enablePullUp ? onLoadMore : null,
       child: ListView.builder(
+        padding: padding,
         itemCount: items.length,
         itemBuilder: (context, index) {
           return itemBuilder(context, items[index], index);

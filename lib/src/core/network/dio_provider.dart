@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:logger/logger.dart';
 import 'error_interceptor.dart';
@@ -11,7 +12,7 @@ final _logger = Logger();
 @riverpod
 Dio dio(Ref ref) {
   final env = ref.watch(envProvider);
-  
+
   final dio = Dio(
     BaseOptions(
       baseUrl: env.baseUrl,
@@ -22,10 +23,14 @@ Dio dio(Ref ref) {
   );
 
   dio.interceptors.addAll([
-    LogInterceptor(
+    PrettyDioLogger(
+      requestHeader: true,
       requestBody: true,
       responseBody: true,
-      logPrint: (obj) => _logger.d(obj),
+      responseHeader: false,
+      error: true,
+      compact: true, // 如果打印太长，可以开启压缩
+      maxWidth: 90, // 设置边框宽度
     ),
     ErrorInterceptor(),
   ]);
